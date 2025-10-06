@@ -1,0 +1,33 @@
+{
+  "fraud_patterns": [
+    "Transacciones de alto monto realizadas en horarios inusuales (madrugada) son indicadores de fraude",
+    "Múltiples transacciones pequeñas seguidas de una transacción grande pueden indicar lavado de dinero",
+    "Transacciones internacionales a países de alto riesgo requieren verificación adicional",
+    "Comercios relacionados con juegos de azar y criptomonedas tienen mayor riesgo de fraude",
+    "Patrones de gasto inconsistentes con el historial del usuario son sospechosos",
+    "Transacciones realizadas desde ubicaciones geográficas inusuales requieren atención",
+    "Uso de tarjetas virtuales o prepagadas puede indicar intentos de evasión",
+    "Transacciones con montos redondos (ej: $1000, $5000) pueden ser indicadores de fraude",
+    "Actividad de trading con múltiples operaciones en minutos es sospechosa",
+    "Transferencias internacionales de alto monto en horarios inusuales requieren verificación"
+  ],
+  "regulations": [
+    "Las transacciones superiores a $10,000 deben ser reportadas a las autoridades financieras",
+    "Se requiere verificación de identidad para transacciones internacionales superiores a $3,000",
+    "Los comercios de alto riesgo deben implementar medidas adicionales de verificación",
+    "Las transacciones con criptomonedas están sujetas a regulaciones específicas de KYC/AML",
+    "Se debe mantener un registro detallado de todas las transacciones sospechosas",
+    "Los usuarios deben ser notificados inmediatamente de transacciones no autorizadas",
+    "Las transacciones con casinos y juegos de azar requieren verificación de edad y ubicación",
+    "Se debe implementar monitoreo continuo de patrones de transacciones inusuales",
+    "Las transferencias internacionales deben cumplir con regulaciones de control de capital",
+    "Se requiere documentación adicional para transacciones con países en listas de riesgo"
+  ],
+  "case_studies": [
+    "Caso 2023-001: Usuario realizó 15 transacciones pequeñas de $100 seguidas de una transacción de $15,000. Se detectó patrón de lavado de dinero.",
+    "Caso 2023-002: Transacciones de $25,000 a casino online a las 3 AM. Usuario nunca había realizado transacciones de juego. Resultó ser fraude.",
+    "Caso 2023-003: Transferencia internacional de $50,000 a país de alto riesgo. Usuario no pudo justificar la transacción. Se bloqueó preventivamente.",
+    "Caso 2023-004: Múltiples compras de criptomonedas por $5,000 cada una en diferentes exchanges. Patrón consistente con evasión de impuestos.",
+    "Caso 2023-005: Usuario con historial de gastos promedio $200 realizó compra de $20,000 en electrónicos. Se verificó y resultó legítima."
+  ]
+}

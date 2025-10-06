@@ -1,0 +1,92 @@
+[
+  {
+    "id": "TXN_001",
+    "amount": 150.00,
+    "merchant": "Supermercado Central",
+    "location": "Buenos Aires, Argentina",
+    "time": "14:30",
+    "user_id": "USER_123",
+    "user_behavior": "Compra habitual en supermercado local"
+  },
+  {
+    "id": "TXN_002",
+    "amount": 25000.00,
+    "merchant": "Casino Online Internacional",
+    "location": "International",
+    "time": "03:15",
+    "user_id": "USER_456",
+    "user_behavior": "Primera transacción con este comercio"
+  },
+  {
+    "id": "TXN_003",
+    "amount": 5000.00,
+    "merchant": "Exchange de Criptomonedas",
+    "location": "International",
+    "time": "22:45",
+    "user_id": "USER_789",
+    "user_behavior": "Comportamiento inusual - múltiples transacciones pequeñas seguidas"
+  },
+  {
+    "id": "TXN_004",
+    "amount": 100.00,
+    "merchant": "Farmacia del Barrio",
+    "location": "Córdoba, Argentina",
+    "time": "10:20",
+    "user_id": "USER_123",
+    "user_behavior": "Compra normal en farmacia"
+  },
+  {
+    "id": "TXN_005",
+    "amount": 15000.00,
+    "merchant": "Tienda de Electrónicos Premium",
+    "location": "Buenos Aires, Argentina",
+    "time": "16:00",
+    "user_id": "USER_456",
+    "user_behavior": "Transacción de alto monto inusual para este usuario"
+  },
+  {
+    "id": "TXN_006",
+    "amount": 50.00,
+    "merchant": "Restaurante Local",
+    "location": "Rosario, Argentina",
+    "time": "20:30",
+    "user_id": "USER_789",
+    "user_behavior": "Comportamiento normal - cena en restaurante"
+  },
+  {
+    "id": "TXN_007",
+    "amount": 50000.00,
+    "merchant": "Transferencia Internacional",
+    "location": "International",
+    "time": "01:00",
+    "user_id": "USER_999",
+    "user_behavior": "Transferencia internacional de alto monto en horario inusual"
+  },
+  {
+    "id": "TXN_008",
+    "amount": 200.00,
+    "merchant": "Gasolinera Shell",
+    "location": "Mendoza, Argentina",
+    "time": "08:15",
+    "user_id": "USER_123",
+    "user_behavior": "Carga de combustible normal"
+  },
+  {
+    "id": "TXN_009",
+    "amount": 1000.00,
+    "merchant": "Tienda de Ropa Online",
+    "location": "International",
+    "time": "15:30",
+    "user_id": "USER_456",
+    "user_behavior": "Compra online normal"
+  },
+  {
+    "id": "TXN_010",
+    "amount": 7500.00,
+    "merchant": "Plataforma de Trading",
+    "location": "International",
+    "time": "23:59",
+    "user_id": "USER_789",
+    "user_behavior": "Actividad de trading inusual - múltiples operaciones en minutos"
+  }
+]
