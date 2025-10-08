@@ -359,9 +359,22 @@ class FraudAnalystAgent:
         if "aprobar" in analysis_text.lower() or "approve" in analysis_text.lower():
             recommendations.append("Aprobación recomendada")
         
+        # Create decision summary based on risk level
+        if risk_level == "CRÍTICO":
+            decision = "RECHAZAR: Riesgo crítico detectado. Se recomienda rechazar la transacción inmediatamente."
+        elif risk_level == "ALTO":
+            decision = "REVISAR: Alto riesgo identificado. Requiere revisión manual y verificación adicional antes de cualquier acción."
+        elif risk_level == "MEDIO":
+            decision = "MONITOREAR: Riesgo medio. Aprobar la transacción pero con monitoreo adicional de futuras actividades."
+        else:  # BAJO
+            decision = "APROBAR: Riesgo bajo. La transacción puede proceder normalmente sin restricciones adicionales."
+        
+        # Create summary analysis including decision and key findings
+        summary_analysis = f"{decision}\n\nAnálisis detallado:\n{analysis_text}"
+        
         return {
             "transaction_id": transaction_data.get("id", "unknown"),
-            "analysis": analysis_text,
+            "analysis": summary_analysis,
             "risk_level": risk_level,
             "recommendations": recommendations,
             "analyst_id": "fraud_analyst_001",
