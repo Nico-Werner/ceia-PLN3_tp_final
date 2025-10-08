@@ -1,3 +1,4 @@
 .env
 
+# Add pycache folder to ignore list
 __pycache__/
