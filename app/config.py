@@ -12,14 +12,13 @@ load_dotenv()
 class Settings(BaseSettings):
     """Application settings."""
     
-    # Groq Configuration
-    groq_api_key: str = Field(..., env="GROQ_API_KEY")
-    model_name: str = Field(default="llama-3.1-8b-instant", env="MODEL_NAME")
-    model_provider: str = Field(default="groq", env="MODEL_PROVIDER")
-    
-    # OpenAI Configuration (for embeddings only)
+    # OpenAI Configuration
     openai_api_key: str = Field(..., env="OPENAI_API_KEY")
     embedding_model: str = Field(default="text-embedding-ada-002", env="EMBEDDING_MODEL")
+    
+    # Model Configuration
+    model_name: str = Field(default="gpt-3.5-turbo", env="MODEL_NAME")
+    model_provider: str = Field(default="openai", env="MODEL_PROVIDER")
     
     # Pinecone Configuration
     pinecone_api_key: str = Field(..., env="PINECONE_API_KEY")

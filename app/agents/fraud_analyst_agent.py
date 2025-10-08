@@ -18,11 +18,20 @@ class FraudAnalystAgent:
     """Agent specialized in fraud analysis and pattern recognition."""
     
     def __init__(self):
-        self.llm = llm_service.get_llm()
-        self.tools = self._create_tools()
-        self.agent_executor = self._create_agent()
+        self.llm = None
+        self.tools = None
+        self.agent_executor = None
         self.conversation_history: List[BaseMessage] = []
         self.analysis_count = 0
+        self._initialized = False
+    
+    def _ensure_initialized(self):
+        """Ensure the agent is properly initialized with current configuration."""
+        if not self._initialized or self.llm is None:
+            self.llm = llm_service.get_llm()
+            self.tools = self._create_tools()
+            self.agent_executor = self._create_agent()
+            self._initialized = True
     
     def _create_tools(self) -> List[Tool]:
         """Create tools available to the fraud analyst agent."""
@@ -58,14 +67,38 @@ class FraudAnalystAgent:
         def calculate_risk_score(transaction_data: str) -> str:
             """Calculate a risk score based on transaction characteristics."""
             try:
-                # Parse transaction data (simplified)
-                data = eval(transaction_data) if isinstance(transaction_data, str) else transaction_data
+                # Parse transaction data as key:value pairs separated by commas
+                # Expected format: "amount:1000,merchant:casino,location:international,time:02:00,user_behavior:unusual"
+                data = {}
+                if transaction_data:
+                    pairs = transaction_data.split(',')
+                    for pair in pairs:
+                        if ':' in pair:
+                            key, value = pair.split(':', 1)
+                            key = key.strip()
+                            value = value.strip()
+                            # Try to convert to appropriate types
+                            if key in ['amount']:
+                                try:
+                                    data[key] = float(value)
+                                except ValueError:
+                                    data[key] = value
+                            else:
+                                data[key] = value
+                        else:
+                            # If no colon, skip this pair
+                            continue
                 
                 risk_factors = []
                 score = 0
                 
                 # Amount-based risk
-                amount = float(data.get('amount', 0))
+                amount = data.get('amount', 0)
+                if isinstance(amount, str):
+                    try:
+                        amount = float(amount.replace('$', '').replace(',', ''))
+                    except ValueError:
+                        amount = 0
                 if amount > 10000:
                     score += 30
                     risk_factors.append("High amount transaction")
@@ -74,10 +107,14 @@ class FraudAnalystAgent:
                     risk_factors.append("Medium-high amount transaction")
                 
                 # Time-based risk
-                hour = int(data.get('time', '12:00').split(':')[0])
-                if hour < 6 or hour > 22:
-                    score += 20
-                    risk_factors.append("Unusual transaction time")
+                time_str = data.get('time', '12:00')
+                try:
+                    hour = int(time_str.split(':')[0])
+                    if hour < 6 or hour > 22:
+                        score += 20
+                        risk_factors.append("Unusual transaction time")
+                except (ValueError, IndexError):
+                    pass
                 
                 # Location-based risk
                 location = data.get('location', '').lower()
@@ -92,8 +129,8 @@ class FraudAnalystAgent:
                     risk_factors.append("High-risk merchant category")
                 
                 # User behavior risk
-                behavior = data.get('user_behavior', '')
-                if 'unusual' in behavior.lower() or 'first_time' in behavior.lower():
+                behavior = data.get('user_behavior', '').lower()
+                if 'unusual' in behavior or 'first_time' in behavior:
                     score += 20
                     risk_factors.append("Unusual user behavior")
                 
@@ -107,7 +144,7 @@ class FraudAnalystAgent:
                 else:
                     risk_level = "BAJO"
                 
-                return f"Risk Score: {score}/100 - Level: {risk_level}\nRisk Factors: {', '.join(risk_factors)}"
+                return f"Risk Score: {score}/100 - Level: {risk_level}\nRisk Factors: {', '.join(risk_factors) if risk_factors else 'None'}"
                 
             except Exception as e:
                 return f"Error calculating risk score: {e}"
@@ -201,7 +238,13 @@ class FraudAnalystAgent:
             Dictionary with analysis results
         """
         try:
+            # Ensure agent is initialized with current configuration
+            self._ensure_initialized()
+            
             self.analysis_count += 1
+            
+            # Clear conversation history for fresh analysis
+            self.clear_history()
             
             # Create analysis query
             query = self._create_analysis_query(transaction_data)

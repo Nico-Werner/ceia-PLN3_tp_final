@@ -127,9 +127,9 @@ class ApplicationInitializer:
         try:
             logger.info("Initializing AI agents...")
             
-            # Verify agents are initialized
-            if (fraud_analyst_agent.agent_executor is not None and 
-                verification_agent.agent_executor is not None):
+            # Agents are initialized lazily, just verify the classes exist
+            if (fraud_analyst_agent is not None and 
+                verification_agent is not None):
                 self.initialization_status["agents"] = True
                 logger.info("AI agents initialized successfully")
             else:

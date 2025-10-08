@@ -18,9 +18,9 @@ class VerificationAgent:
     """Agent specialized in verifying fraud analyses and providing quality assurance."""
     
     def __init__(self):
-        self.llm = llm_service.get_llm()
-        self.tools = self._create_tools()
-        self.agent_executor = self._create_agent()
+        self.llm = None
+        self.tools = None
+        self.agent_executor = None
         self.conversation_history: List[BaseMessage] = []
         self.verification_count = 0
         self.quality_metrics = {
@@ -29,6 +29,15 @@ class VerificationAgent:
             "consistency_scores": [],
             "total_verifications": 0
         }
+        self._initialized = False
+    
+    def _ensure_initialized(self):
+        """Ensure the agent is properly initialized with current configuration."""
+        if not self._initialized or self.llm is None:
+            self.llm = llm_service.get_llm()
+            self.tools = self._create_tools()
+            self.agent_executor = self._create_agent()
+            self._initialized = True
     
     def _create_tools(self) -> List[Tool]:
         """Create tools available to the verification agent."""
@@ -300,7 +309,13 @@ class VerificationAgent:
             Dictionary with verification results
         """
         try:
+            # Ensure agent is initialized with current configuration
+            self._ensure_initialized()
+            
             self.verification_count += 1
+            
+            # Clear conversation history for fresh verification
+            self.clear_history()
             
             # Create verification query
             query = self._create_verification_query(analysis_data)

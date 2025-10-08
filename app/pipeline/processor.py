@@ -308,9 +308,8 @@ class FraudDetectionPipeline:
             # Optimize: limit RAG results based on risk level
             top_k = 3 if risk_level in ["BAJO", "MEDIO"] else 5
             
-            rag_results = rag_service.query_with_sources(
-                query=query,
-                top_k=top_k
+            rag_results = rag_service.retrieve_relevant_context(
+                query=query
             )
             
             processing_time = time.time() - stage_start
@@ -345,10 +344,7 @@ class FraudDetectionPipeline:
                 }
             else:
                 # Full verification for medium/high risk
-                result = verification_agent.verify_analysis(
-                    fraud_analysis,
-                    rag_context
-                )
+                result = verification_agent.verify_analysis(fraud_analysis)
             
             processing_time = time.time() - stage_start
             pipeline_monitor.record_stage_time(pipeline_id, "verification", processing_time)

@@ -1,10 +1,9 @@
 """
-LLM Service - Unified service for managing different LLM providers.
+LLM Service - OpenAI-based service for managing LLM providers.
 """
 import logging
 from typing import Optional, Any, Dict
-from langchain_community.llms import OpenAI
-from langchain_groq import ChatGroq
+from langchain_openai import ChatOpenAI
 from app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -19,43 +18,19 @@ class LLMService:
         self._initialize_embeddings()
     
     def _initialize_llm(self):
-        """Initialize the main LLM based on configuration."""
+        """Initialize the OpenAI LLM."""
         try:
-            if settings.model_provider.lower() == "groq":
-                logger.info(f"Initializing Groq LLM with model: {settings.model_name}")
-                self.llm = ChatGroq(
-                    groq_api_key=settings.groq_api_key,
-                    model_name=settings.model_name,
-                    temperature=settings.temperature
-                )
-                logger.info("Groq LLM initialized successfully")
-                
-            elif settings.model_provider.lower() == "openai":
-                logger.info(f"Initializing OpenAI LLM with model: {settings.model_name}")
-                self.llm = OpenAI(
-                    openai_api_key=settings.openai_api_key,
-                    model_name=settings.model_name,
-                    temperature=settings.temperature
-                )
-                logger.info("OpenAI LLM initialized successfully")
-                
-            else:
-                raise ValueError(f"Unsupported model provider: {settings.model_provider}")
+            logger.info(f"Initializing OpenAI LLM with model: {settings.model_name}")
+            self.llm = ChatOpenAI(
+                openai_api_key=settings.openai_api_key,
+                model_name=settings.model_name,
+                temperature=settings.temperature
+            )
+            logger.info("OpenAI LLM initialized successfully")
                 
         except Exception as e:
-            logger.error(f"Failed to initialize LLM: {e}")
-            # Fallback to OpenAI if Groq fails
-            try:
-                logger.info("Falling back to OpenAI LLM")
-                self.llm = OpenAI(
-                    openai_api_key=settings.openai_api_key,
-                    model_name="gpt-3.5-turbo",
-                    temperature=settings.temperature
-                )
-                logger.info("OpenAI fallback LLM initialized successfully")
-            except Exception as fallback_error:
-                logger.error(f"Fallback LLM initialization failed: {fallback_error}")
-                self.llm = None
+            logger.error(f"Failed to initialize OpenAI LLM: {e}")
+            self.llm = None
     
     def _initialize_embeddings(self):
         """Initialize embeddings model (always OpenAI for now)."""
@@ -112,13 +87,9 @@ class LLMService:
             # Simple test query
             test_prompt = "Hello, this is a test. Please respond with 'Test successful'."
             
-            if hasattr(self.llm, 'invoke'):
-                # For ChatGroq
-                response = self.llm.invoke(test_prompt)
-                response_text = response.content if hasattr(response, 'content') else str(response)
-            else:
-                # For OpenAI
-                response_text = self.llm(test_prompt)
+            # Test with OpenAI Chat model
+            response = self.llm.invoke(test_prompt)
+            response_text = response.content if hasattr(response, 'content') else str(response)
             
             return {
                 "status": "success",

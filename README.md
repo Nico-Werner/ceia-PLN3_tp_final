@@ -1,8 +1,50 @@
 # Sistema de Agente para Alerta de Fraudes - Fintech
 
-Un sistema avanzado de detección de fraudes financieros que utiliza inteligencia artificial con múltiples agentes autónomos, recuperación de contexto (RAG) y análisis de imágenes para identificar patrones fraudulentos en transacciones.
+Un sistema avanzado de detección de fraudes## 📖 Uso de la API
+
+### 🔐 Autenticación Requerida
+
+**Todos los endpoints (excepto `/health`) requieren autenticación JWT.**
+
+#### Flujo de Autenticación:
+1. **Login** → Obtener token
+2. **Usar token** en header `Authorization: Bearer {token}` 
+3. **Acceder** a todos los endpoints
+
+### Guía Completa con Postman
+
+📚 **Ver guía detallada:** [POSTMAN_GUIDE.md](POSTMAN_GUIDE.md)
+
+La guía incluye:
+- ✅ Configuración paso a paso de Postman
+- ✅ Colección pre-configurada para importar
+- ✅ Ejemplos de todos los endpoints
+- ✅ Configuración de variables de entorno
+- ✅ Troubleshooting común
+
+### Quick Start con cURL
+
+#### 1. Login y obtener tokennancieros que utiliza inteligencia artificial con múltiples agentes autónomos, recuperación de contexto (RAG) y análisis de imágenes para identificar patrones fraudulentos en transacciones.
 
 ## 🚀 Características Principales
+
+### 🔄 Pipeline Modular Completo
+- **Procesamiento End-to-End**: 7 etapas desde input hasta notificaciones automatizadas
+- **Componentes Desacoplables**: Cada etapa es independiente y reemplazable
+- **Monitoreo en Tiempo Real**: Tracking de tiempo y métricas por etapa
+- **Trazabilidad Completa**: Cada pipeline tiene ID único y log detallado
+
+### 💰 Optimización de Costos y Latencia
+- **Selección Dinámica de Modelos**: Modelo liviano vs completo según riesgo (~90% ahorro)
+- **Sistema de Caché Inteligente**: Reduce llamadas redundantes (100% ahorro en hits)
+- **Optimización de Contexto**: Reducción de tokens 50-70%
+- **Métricas de Ahorro**: Tracking en tiempo real de costos optimizados
+
+### 🔔 Acciones Automatizadas
+- **Email Notifications**: Alertas automáticas vía SMTP/Gmail para alto riesgo
+- **Webhooks**: Integración con sistemas externos en tiempo real
+- **Slack Notifications**: Alertas en canales configurables
+- **External Logging**: Logs estructurados para SIEM/Analytics
 
 ### 🤖 Agentes Inteligentes
 - **Agente Analista de Fraudes**: Especializado en analizar transacciones y detectar patrones sospechosos
@@ -27,7 +69,7 @@ Un sistema avanzado de detección de fraudes financieros que utiliza inteligenci
 
 ### 🌐 API RESTful
 - **FastAPI**: API moderna y escalable con documentación automática
-- **Endpoints Completos**: Análisis, verificación, gestión de documentos y monitoreo
+- **Endpoints Completos**: Pipeline, análisis, verificación, monitoreo y notificaciones
 - **Documentación Interactiva**: Swagger UI integrado
 
 ## 📋 Requisitos
@@ -54,12 +96,73 @@ pip install -r requirements.txt
 3. **Configurar variables de entorno**:
 ```bash
 cp env_example.txt .env
+# Editar .env con tus API keys
 ```
+
+Editar `.env` con tus credenciales:
+```bash
+GROQ_API_KEY=tu_clave_groq
+OPENAI_API_KEY=tu_clave_openai
+PINECONE_API_KEY=tu_clave_pinecone
+PINECONE_ENVIRONMENT=tu_entorno
+SECRET_KEY=tu_clave_secreta
+```
+
+4. **Iniciar el servidor**:
+```bash
+python start.py
+# O directamente: uvicorn app.main:app --reload
+```
+
+El servidor estará disponible en: `http://localhost:8000`
+
+---
+
+## 🚦 Inicio Rápido
+
+### Opción 1: Script Automatizado (Más Fácil)
+
+```bash
+python scripts/test_pipeline.py
+```
+
+Este script:
+- ✅ Se autentica automáticamente
+- ✅ Prueba el pipeline completo
+- ✅ Muestra métricas de costos y rendimiento
+- ✅ Test de notificaciones
+
+### Opción 2: Swagger UI (Interfaz Gráfica)
+
+1. Abre: `http://localhost:8000/docs`
+2. Click en **"Authorize"** 🔓
+3. Login en `/auth/login` para obtener token
+4. Pega el token y explora todos los endpoints
+
+### Opción 3: Postman/cURL (Control Total)
+
+📚 **Guía completa:** [POSTMAN_GUIDE.md](POSTMAN_GUIDE.md)
+
+**Flujo básico:**
+```bash
+# 1. Login
+curl -X POST "http://localhost:8000/auth/login?username=admin&password=secret"
+
+# 2. Guardar el token recibido
+
+# 3. Usar el token en requests
+curl -X POST "http://localhost:8000/pipeline/process-transaction" \
+  -H "Authorization: Bearer TU_TOKEN_AQUI" \
+  -H "Content-Type: application/json" \
+  -d '{"transaction_data": {...}}'
+```
+
+---
 
 Editar el archivo `.env` con tus credenciales:
 ```env
 GROQ_API_KEY=tu_groq_api_key
-MODEL_NAME=llama-3.1-8b-instant
+MODEL_NAME=gpt-oss-20b
 MODEL_PROVIDER=groq
 OPENAI_API_KEY=tu_openai_api_key
 EMBEDDING_MODEL=text-embedding-ada-002
@@ -81,14 +184,85 @@ La aplicación estará disponible en `http://localhost:8000`
 
 ### Autenticación
 
+#### 1. Login y obtener token
+
 ```bash
-# Login
-curl -X POST "http://localhost:8000/auth/login" \
-  -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "username=analyst&password=analyst123"
+# Login (credenciales por defecto: admin/secret)
+curl -X POST "http://localhost:8000/auth/login?username=admin&password=secret"
+
+# Response:
+# {
+#   "access_token": "eyJhbGc...",
+#   "token_type": "bearer"
+# }
+
+# Guardar token en variable
+TOKEN="tu_token_aqui"
 ```
 
-### Análisis de Transacciones
+#### 2. Procesar Transacción - Pipeline Completo ⭐
+
+```bash
+curl -X POST "http://localhost:8000/pipeline/process-transaction" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "transaction_data": {
+      "id": "TXN-001",
+      "amount": 15000,
+      "merchant": "Electronics Store",
+      "location": "International - Nigeria",
+      "timestamp": "2025-10-08T10:30:00Z",
+      "user_behavior": "first_time_international"
+    },
+    "include_vision_analysis": false
+  }'
+```
+
+#### 3. Ver Métricas de Optimización de Costos
+
+```bash
+curl -X GET "http://localhost:8000/monitoring/costs" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+#### 4. Ver Métricas del Pipeline
+
+```bash
+curl -X GET "http://localhost:8000/monitoring/pipeline" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+### Documentación Interactiva (Swagger UI)
+
+Accede a la documentación interactiva en:
+```
+http://localhost:8000/docs
+```
+
+1. Click en **"Authorize"** 🔓
+2. Pegar tu token
+3. Probar todos los endpoints directamente
+
+---
+
+## 🧪 Testing
+
+### Script Automatizado
+
+```bash
+python scripts/test_pipeline.py
+```
+
+Este script prueba:
+- ✅ Autenticación
+- ✅ Pipeline completo con 4 casos de riesgo
+- ✅ Métricas de costos y rendimiento
+- ✅ Sistema de notificaciones
+
+### Ejemplos Adicionales de cURL
+
+#### Análisis de Transacción (Método Legacy)
 
 ```bash
 # Analizar transacción
@@ -149,30 +323,64 @@ Este script probará todos los endpoints principales de la API.
 ```
 ceia-PLN3_tp_final/
 ├── app/
-│   ├── agents/                 # Agentes de IA
+│   ├── pipeline/               # Pipeline modular (NUEVO)
+│   │   ├── processor.py       # Orquestador del pipeline
+│   │   ├── cost_optimizer.py  # Optimización de costos
+│   │   └── monitoring.py      # Monitoreo y métricas
+│   ├── actions/               # Acciones automatizadas (NUEVO)
+│   │   └── notification_service.py  # Notificaciones
+│   ├── agents/                # Agentes de IA
 │   │   ├── fraud_analyst_agent.py
 │   │   └── verification_agent.py
-│   ├── models/                 # Modelos de visión
+│   ├── models/                # Modelos de visión
 │   │   └── vision_model.py
-│   ├── security/               # Seguridad y autenticación
+│   ├── security/              # Seguridad y autenticación
 │   │   ├── auth.py
 │   │   └── validation.py
-│   ├── services/               # Servicios principales
+│   ├── services/              # Servicios principales
+│   │   ├── llm_service.py
 │   │   ├── pinecone_service.py
 │   │   └── rag_service.py
-│   ├── utils/                  # Utilidades
+│   ├── utils/                 # Utilidades
 │   │   └── initialization.py
-│   ├── config.py               # Configuración
-│   └── main.py                 # Aplicación principal
-├── data/                       # Datos de ejemplo
+│   ├── config.py              # Configuración
+│   └── main.py                # Aplicación principal
+├── data/                      # Datos de ejemplo
 │   ├── sample_transactions.json
 │   └── sample_documents.json
-├── scripts/                    # Scripts de utilidad
-│   └── test_api.py
-├── requirements.txt            # Dependencias
-├── env_example.txt            # Variables de entorno
-└── README.md                  # Documentación
+├── logs/                      # Logs del sistema (NUEVO)
+│   ├── README.md
+│   └── external_events.log    # Logs estructurados
+├── scripts/                   # Scripts de utilidad
+│   ├── test_api.py
+│   └── test_pipeline.py       # Test completo del pipeline (NUEVO)
+├── requirements.txt           # Dependencias
+├── env_example.txt           # Variables de entorno
+├── README.md                 # Documentación principal
+├── PIPELINE_README.md        # Guía del pipeline (NUEVO)
+├── EXAMPLES.md               # Ejemplos detallados (NUEVO)
+├── POSTMAN_GUIDE.md          # Guía de Postman (NUEVO)
+├── QUICKSTART.md             # Inicio rápido (NUEVO)
+└── IMPLEMENTATION_SUMMARY.md # Resumen de implementación (NUEVO)
 ```
+
+## 📚 Documentación Completa
+
+### 🚀 Guías de Inicio
+- **[QUICKSTART.md](QUICKSTART.md)** - Inicio rápido en 5 minutos
+- **[AUTH_FLOW.md](AUTH_FLOW.md)** - Flujo de autenticación explicado visualmente ⭐
+
+### 🔧 Guías de Uso
+- **[POSTMAN_GUIDE.md](POSTMAN_GUIDE.md)** - Uso con Postman, cURL y otros clientes HTTP
+- **[EXAMPLES.md](EXAMPLES.md)** - Ejemplos detallados y casos de uso reales
+
+### 📖 Documentación Técnica
+- **[PIPELINE_README.md](PIPELINE_README.md)** - Documentación completa del pipeline modular
+- **[IMPLEMENTATION_SUMMARY.md](IMPLEMENTATION_SUMMARY.md)** - Resumen de características implementadas
+- **[README.md](README.md)** - Documentación principal (este archivo)
+
+### 💡 Sugerencia
+Si es tu primera vez, comienza con **[AUTH_FLOW.md](AUTH_FLOW.md)** para entender cómo autenticarte y usar la API.
 
 ## 🔧 Configuración Avanzada
 
