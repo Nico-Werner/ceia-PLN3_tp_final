@@ -3,7 +3,8 @@ Configuration settings for the Fraud Detection Agent system.
 """
 import os
 from typing import Optional
-from pydantic import BaseSettings, Field
+from pydantic import Field
+from pydantic_settings import BaseSettings
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -23,7 +24,7 @@ class Settings(BaseSettings):
     # Pinecone Configuration
     pinecone_api_key: str = Field(..., env="PINECONE_API_KEY")
     pinecone_environment: str = Field(..., env="PINECONE_ENVIRONMENT")
-    pinecone_index_name: str = Field(default="fraud_detection_index", env="PINECONE_INDEX_NAME")
+    pinecone_index_name: str = Field(default="fraud-detection", env="PINECONE_INDEX_NAME")
     
     # Security Configuration
     secret_key: str = Field(..., env="SECRET_KEY")
@@ -46,6 +47,24 @@ class Settings(BaseSettings):
     # Agent Configuration
     max_iterations: int = 10
     temperature: float = 0.1
+    
+    # Pipeline Configuration
+    enable_cost_optimization: bool = Field(default=True, env="ENABLE_COST_OPTIMIZATION")
+    enable_monitoring: bool = Field(default=True, env="ENABLE_MONITORING")
+    enable_notifications: bool = Field(default=True, env="ENABLE_NOTIFICATIONS")
+    
+    # Notification Configuration
+    smtp_host: Optional[str] = Field(default="smtp.gmail.com", env="SMTP_HOST")
+    smtp_port: int = Field(default=587, env="SMTP_PORT")
+    smtp_user: Optional[str] = Field(default=None, env="SMTP_USER")
+    smtp_password: Optional[str] = Field(default=None, env="SMTP_PASSWORD")
+    email_from: Optional[str] = Field(default=None, env="EMAIL_FROM")
+    webhook_url: Optional[str] = Field(default=None, env="WEBHOOK_URL")
+    slack_webhook_url: Optional[str] = Field(default=None, env="SLACK_WEBHOOK_URL")
+    
+    # Cache Configuration
+    cache_ttl_seconds: int = Field(default=3600, env="CACHE_TTL_SECONDS")
+    enable_cache: bool = Field(default=True, env="ENABLE_CACHE")
     
     class Config:
         env_file = ".env"

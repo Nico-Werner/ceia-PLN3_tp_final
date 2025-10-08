@@ -65,7 +65,7 @@ OPENAI_API_KEY=tu_openai_api_key
 EMBEDDING_MODEL=text-embedding-ada-002
 PINECONE_API_KEY=tu_pinecone_api_key
 PINECONE_ENVIRONMENT=tu_pinecone_environment
-PINECONE_INDEX_NAME=fraud_detection_index
+PINECONE_INDEX_NAME=fraud-detection
 SECRET_KEY=tu_secret_key_seguro
 HUGGINGFACE_API_TOKEN=tu_huggingface_token
 ```

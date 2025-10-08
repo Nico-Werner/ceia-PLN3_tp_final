@@ -4,6 +4,7 @@ Input validation and security measures.
 import logging
 import re
 from typing import Dict, Any, List, Optional, Union
+from datetime import datetime
 from pydantic import BaseModel, validator, Field
 from fastapi import HTTPException, status
 import html
@@ -17,7 +18,7 @@ class TransactionData(BaseModel):
     amount: float = Field(..., gt=0, le=1000000)  # Max $1M
     merchant: str = Field(..., min_length=1, max_length=200)
     location: str = Field(..., min_length=1, max_length=200)
-    time: str = Field(..., regex=r'^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$')  # HH:MM format
+    time: str = Field(..., pattern=r'^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$')  # HH:MM format
     user_id: str = Field(..., min_length=1, max_length=100)
     user_behavior: str = Field(..., min_length=1, max_length=500)
     
@@ -108,7 +109,7 @@ class VerificationRequest(BaseModel):
 
 class DocumentUploadRequest(BaseModel):
     """Validated document upload request model."""
-    document_type: str = Field(..., regex=r'^(fraud_pattern|regulation|document)$')
+    document_type: str = Field(..., pattern=r'^(fraud_pattern|regulation|document)$')
     documents: List[str] = Field(..., min_items=1, max_items=100)
     
     @validator('documents')

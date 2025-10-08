@@ -3,7 +3,7 @@ LLM Service - Unified service for managing different LLM providers.
 """
 import logging
 from typing import Optional, Any, Dict
-from langchain.llms import OpenAI
+from langchain_community.llms import OpenAI
 from langchain_groq import ChatGroq
 from app.config import settings
 
@@ -60,7 +60,7 @@ class LLMService:
     def _initialize_embeddings(self):
         """Initialize embeddings model (always OpenAI for now)."""
         try:
-            from langchain.embeddings import OpenAIEmbeddings
+            from langchain_openai import OpenAIEmbeddings
             
             logger.info(f"Initializing OpenAI embeddings with model: {settings.embedding_model}")
             self.embedding_model = OpenAIEmbeddings(

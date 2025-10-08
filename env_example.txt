@@ -1,19 +1,88 @@
-# OpenAI API Key
+# =====================================================================
+# API KEYS - Required for core functionality
+# =====================================================================
+
+# Groq API Configuration (Main LLM Provider)
+GROQ_API_KEY=your_groq_api_key_here
+MODEL_NAME=llama-3.1-8b-instant
+MODEL_PROVIDER=groq
+
+# OpenAI API Configuration (For embeddings)
 OPENAI_API_KEY=your_openai_api_key_here
+EMBEDDING_MODEL=text-embedding-ada-002
 
-# Pinecone Configuration
+# Pinecone Configuration (Vector Database)
 PINECONE_API_KEY=your_pinecone_api_key_here
-PINECONE_ENVIRONMENT=your_pinecone_environment_here
-PINECONE_INDEX_NAME=fraud_detection_index
+PINECONE_ENVIRONMENT=your_pinecone_environment
+PINECONE_INDEX_NAME=fraud-detection
 
-# Security
-SECRET_KEY=your_secret_key_here
+# =====================================================================
+# SECURITY CONFIGURATION
+# =====================================================================
+
+# JWT Secret Key (Generate a strong random key)
+SECRET_KEY=your_secret_key_here_change_this_in_production
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 
-# Model Configuration
-MODEL_NAME=gpt-3.5-turbo
-EMBEDDING_MODEL=text-embedding-ada-002
-
-# Hugging Face (for CNN/VIT model)
+# Hugging Face (Optional - for vision models)
 HUGGINGFACE_API_TOKEN=your_huggingface_token_here
+
+# =====================================================================
+# APPLICATION CONFIGURATION
+# =====================================================================
+
+DEBUG=false
+
+# =====================================================================
+# PIPELINE CONFIGURATION - New features for modular processing
+# =====================================================================
+
+# Enable/disable pipeline features
+ENABLE_COST_OPTIMIZATION=true
+ENABLE_MONITORING=true
+ENABLE_NOTIFICATIONS=true
+
+# =====================================================================
+# COST OPTIMIZATION CONFIGURATION
+# =====================================================================
+
+# Cache settings
+ENABLE_CACHE=true
+CACHE_TTL_SECONDS=3600
+
+# =====================================================================
+# NOTIFICATION CONFIGURATION - Automated actions
+# =====================================================================
+
+# Enable/disable notifications
+NOTIFICATIONS_ENABLED=true
+
+# Email Configuration (SMTP/Gmail)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your_email@gmail.com
+SMTP_PASSWORD=your_app_specific_password
+EMAIL_FROM=your_email@gmail.com
+DEMO_EMAIL=demo@example.com
+
+# Webhook Configuration
+WEBHOOK_URL=https://your-webhook-endpoint.com/events
+
+# Slack Configuration
+SLACK_WEBHOOK_URL=https://hooks.slack.com/services/YOUR/WEBHOOK/URL
+
+# =====================================================================
+# RAG CONFIGURATION
+# =====================================================================
+
+CHUNK_SIZE=1000
+CHUNK_OVERLAP=200
+TOP_K_RESULTS=5
+
+# =====================================================================
+# AGENT CONFIGURATION
+# =====================================================================
+
+MAX_ITERATIONS=10
+TEMPERATURE=0.1

@@ -34,6 +34,10 @@ from app.services.rag_service import rag_service
 from app.services.llm_service import llm_service
 from app.models.vision_model import vision_model_service
 from app.services.pinecone_service import pinecone_service
+from app.pipeline.processor import fraud_pipeline
+from app.pipeline.monitoring import pipeline_monitor
+from app.pipeline.cost_optimizer import cost_optimizer
+from app.actions.notification_service import notification_service
 
 # Configure logging
 logging.basicConfig(
@@ -93,6 +97,60 @@ app.add_middleware(
 
 # Security
 security = HTTPBearer()
+
+# Root endpoint
+@app.get("/")
+async def root():
+    """Root endpoint - API information."""
+    return {
+        "name": settings.app_name,
+        "version": settings.app_version,
+        "description": "AI-powered fraud detection system with multi-agent architecture",
+        "status": "running",
+        "endpoints": {
+            "documentation": "/docs",
+            "openapi": "/openapi.json",
+            "health": "/health",
+            "authentication": {
+                "login": "/auth/login",
+                "current_user": "/auth/me"
+            },
+            "analysis": {
+                "transaction": "/analyze/transaction",
+                "document": "/analyze/document"
+            },
+            "pipeline": {
+                "process_transaction": "/pipeline/process-transaction",
+                "status": "/pipeline/status/{pipeline_id}",
+                "metrics": "/pipeline/metrics"
+            },
+            "verification": {
+                "analysis": "/verify/analysis"
+            },
+            "documents": {
+                "search": "/documents/search",
+                "add": "/documents/add"
+            },
+            "agents": {
+                "status": "/agents/status",
+                "conversation_history": "/agents/conversation-history"
+            },
+            "system": {
+                "info": "/system/info",
+                "test_llm": "/system/test-llm"
+            },
+            "monitoring": {
+                "pipeline_metrics": "/monitoring/pipeline",
+                "cost_metrics": "/monitoring/costs",
+                "active_pipelines": "/monitoring/active-pipelines"
+            },
+            "notifications": {
+                "stats": "/notifications/stats",
+                "test": "/notifications/test"
+            }
+        },
+        "message": "Visit /docs for interactive API documentation"
+    }
 
 # Health check endpoint
 @app.get("/health")
@@ -546,6 +604,340 @@ async def analyze_image(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Image analysis failed: {str(e)}"
+        )
+
+# =====================================================================
+# PIPELINE ENDPOINTS - Complete modular pipeline processing
+# =====================================================================
+
+@app.post("/pipeline/process-transaction")
+async def process_transaction_pipeline(
+    request: AnalysisRequest,
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Process transaction through complete fraud detection pipeline.
+    
+    This endpoint orchestrates the complete flow:
+    1. Preprocessing and validation
+    2. Fraud analysis with cost optimization
+    3. Vision analysis (if enabled)
+    4. RAG enrichment
+    5. Verification
+    6. Final decision
+    7. Automated notifications
+    """
+    if not app_state["initialized"]:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Application not initialized"
+        )
+    
+    try:
+        # Audit log
+        security_validator.audit_log(
+            "pipeline_transaction_processing",
+            current_user.username,
+            {"transaction_id": request.transaction_data.id}
+        )
+        
+        # Process through complete pipeline
+        result = await fraud_pipeline.process_transaction(
+            transaction_data=request.transaction_data.dict(),
+            user_id=current_user.username,
+            image_path=request.image_path,
+            enable_vision=request.include_vision_analysis
+        )
+        
+        return result
+        
+    except Exception as e:
+        logger.error(f"Pipeline processing failed: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Pipeline processing failed: {str(e)}"
+        )
+
+@app.get("/pipeline/status/{pipeline_id}")
+async def get_pipeline_status(
+    pipeline_id: str,
+    current_user: User = Depends(get_current_active_user)
+):
+    """Get the status and efficiency metrics of a specific pipeline."""
+    if not app_state["initialized"]:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Application not initialized"
+        )
+    
+    try:
+        efficiency = pipeline_monitor.get_efficiency(pipeline_id)
+        
+        return {
+            "pipeline_id": pipeline_id,
+            "efficiency_metrics": efficiency,
+            "requested_by": current_user.username
+        }
+        
+    except Exception as e:
+        logger.error(f"Failed to get pipeline status: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to get pipeline status: {str(e)}"
+        )
+
+@app.get("/pipeline/metrics")
+async def get_pipeline_metrics(
+    current_user: User = Depends(get_current_active_user)
+):
+    """Get global pipeline performance metrics."""
+    if not app_state["initialized"]:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Application not initialized"
+        )
+    
+    try:
+        metrics = pipeline_monitor.get_global_metrics()
+        
+        return {
+            "pipeline_metrics": metrics,
+            "timestamp": datetime.now().isoformat()
+        }
+        
+    except Exception as e:
+        logger.error(f"Failed to get pipeline metrics: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to get pipeline metrics: {str(e)}"
+        )
+
+# =====================================================================
+# MONITORING ENDPOINTS - Cost optimization and performance monitoring
+# =====================================================================
+
+@app.get("/monitoring/pipeline")
+async def get_monitoring_metrics(
+    current_user: User = Depends(get_current_active_user)
+):
+    """Get comprehensive pipeline monitoring metrics."""
+    if not app_state["initialized"]:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Application not initialized"
+        )
+    
+    try:
+        global_metrics = pipeline_monitor.get_global_metrics()
+        active_pipelines = pipeline_monitor.get_active_pipelines_status()
+        
+        return {
+            "global_metrics": global_metrics,
+            "active_pipelines": active_pipelines,
+            "timestamp": datetime.now().isoformat()
+        }
+        
+    except Exception as e:
+        logger.error(f"Failed to get monitoring metrics: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to get monitoring metrics: {str(e)}"
+        )
+
+@app.get("/monitoring/costs")
+async def get_cost_metrics(
+    current_user: User = Depends(get_current_active_user)
+):
+    """Get cost optimization metrics."""
+    if not app_state["initialized"]:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Application not initialized"
+        )
+    
+    try:
+        cost_metrics = cost_optimizer.get_metrics()
+        
+        return {
+            "cost_optimization": cost_metrics,
+            "timestamp": datetime.now().isoformat(),
+            "message": "Cost savings achieved through caching, model selection, and context optimization"
+        }
+        
+    except Exception as e:
+        logger.error(f"Failed to get cost metrics: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to get cost metrics: {str(e)}"
+        )
+
+@app.get("/monitoring/active-pipelines")
+async def get_active_pipelines(
+    current_user: User = Depends(get_current_active_user)
+):
+    """Get status of all currently active pipelines."""
+    if not app_state["initialized"]:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Application not initialized"
+        )
+    
+    try:
+        active = pipeline_monitor.get_active_pipelines_status()
+        
+        return {
+            "active_pipelines": active,
+            "count": len(active),
+            "timestamp": datetime.now().isoformat()
+        }
+        
+    except Exception as e:
+        logger.error(f"Failed to get active pipelines: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to get active pipelines: {str(e)}"
+        )
+
+@app.post("/monitoring/reset")
+async def reset_monitoring_metrics(
+    current_user: User = Depends(get_current_active_user)
+):
+    """Reset monitoring metrics (admin only)."""
+    if not app_state["initialized"]:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Application not initialized"
+        )
+    
+    try:
+        # Audit log
+        security_validator.audit_log(
+            "reset_monitoring_metrics",
+            current_user.username
+        )
+        
+        pipeline_monitor.reset_metrics()
+        cost_optimizer.clear_cache()
+        
+        return {
+            "status": "success",
+            "message": "Monitoring metrics and cache cleared",
+            "reset_by": current_user.username,
+            "timestamp": datetime.now().isoformat()
+        }
+        
+    except Exception as e:
+        logger.error(f"Failed to reset metrics: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to reset metrics: {str(e)}"
+        )
+
+# =====================================================================
+# NOTIFICATION ENDPOINTS - Automated notification system
+# =====================================================================
+
+@app.get("/notifications/stats")
+async def get_notification_stats(
+    current_user: User = Depends(get_current_active_user)
+):
+    """Get notification system statistics."""
+    if not app_state["initialized"]:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Application not initialized"
+        )
+    
+    try:
+        stats = notification_service.get_notification_stats()
+        
+        return {
+            "notification_stats": stats,
+            "timestamp": datetime.now().isoformat()
+        }
+        
+    except Exception as e:
+        logger.error(f"Failed to get notification stats: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to get notification stats: {str(e)}"
+        )
+
+@app.post("/notifications/test")
+async def test_notifications(
+    notification_type: str = "email",
+    current_user: User = Depends(get_current_active_user)
+):
+    """Test notification system."""
+    if not app_state["initialized"]:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Application not initialized"
+        )
+    
+    try:
+        # Audit log
+        security_validator.audit_log(
+            "test_notification",
+            current_user.username,
+            {"type": notification_type}
+        )
+        
+        success = False
+        message = ""
+        
+        if notification_type == "email":
+            success = await notification_service.send_email_alert(
+                recipient=current_user.username,
+                transaction_id="TEST-001",
+                risk_level="ALTO",
+                action="TEST_NOTIFICATION",
+                details={
+                    "recommendations": ["This is a test email notification"],
+                    "confidence": 0.95,
+                    "decision_factors": {"test": True}
+                }
+            )
+            message = "Test email sent"
+            
+        elif notification_type == "webhook":
+            success = await notification_service.send_webhook(
+                event_type="test_event",
+                pipeline_id="test-pipeline-001",
+                data={
+                    "test": True,
+                    "user": current_user.username,
+                    "timestamp": datetime.now().isoformat()
+                }
+            )
+            message = "Test webhook sent"
+            
+        elif notification_type == "slack":
+            success = await notification_service.send_slack_notification(
+                message=f"Test notification from {current_user.username}",
+                severity="normal"
+            )
+            message = "Test Slack notification sent"
+            
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid notification type. Use 'email', 'webhook', or 'slack'"
+            )
+        
+        return {
+            "status": "success" if success else "failed",
+            "notification_type": notification_type,
+            "message": message,
+            "tested_by": current_user.username,
+            "timestamp": datetime.now().isoformat()
+        }
+        
+    except Exception as e:
+        logger.error(f"Failed to test notification: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to test notification: {str(e)}"
         )
 
 if __name__ == "__main__":
