@@ -67,27 +67,44 @@ class FraudAnalystAgent:
         def calculate_risk_score(transaction_data: str) -> str:
             """Calculate a risk score based on transaction characteristics."""
             try:
-                # Parse transaction data as key:value pairs separated by commas
-                # Expected format: "amount:1000,merchant:casino,location:international,time:02:00,user_behavior:unusual"
+                # Parse transaction data - try key:value format first, then fallback to positional
                 data = {}
-                if transaction_data:
+                if ':' in transaction_data:
+                    # Key:value format
                     pairs = transaction_data.split(',')
                     for pair in pairs:
                         if ':' in pair:
                             key, value = pair.split(':', 1)
-                            key = key.strip()
+                            key = key.strip().lower()
                             value = value.strip()
                             # Try to convert to appropriate types
-                            if key in ['amount']:
+                            if key in ['amount', 'monto']:
                                 try:
-                                    data[key] = float(value)
+                                    data['amount'] = float(value.replace('$', '').replace(',', ''))
                                 except ValueError:
-                                    data[key] = value
+                                    data['amount'] = value
+                            elif key in ['time', 'hora']:
+                                data['time'] = value
+                            elif key in ['location', 'ubicacion']:
+                                data['location'] = value
+                            elif key in ['merchant', 'comercio']:
+                                data['merchant'] = value
+                            elif key in ['user_behavior', 'comportamiento']:
+                                data['user_behavior'] = value
                             else:
                                 data[key] = value
-                        else:
-                            # If no colon, skip this pair
-                            continue
+                else:
+                    # Positional format: id, amount, merchant, location, time, user_id, user_behavior
+                    parts = [p.strip() for p in transaction_data.split(',')]
+                    if len(parts) >= 6:
+                        try:
+                            data['amount'] = float(parts[1].replace('$', '').replace(',', ''))
+                        except (ValueError, IndexError):
+                            data['amount'] = 0
+                        data['merchant'] = parts[2] if len(parts) > 2 else ''
+                        data['location'] = parts[3] if len(parts) > 3 else ''
+                        data['time'] = parts[4] if len(parts) > 4 else '12:00'
+                        data['user_behavior'] = parts[6] if len(parts) > 6 else ''
                 
                 risk_factors = []
                 score = 0
@@ -101,10 +118,10 @@ class FraudAnalystAgent:
                         amount = 0
                 if amount > 10000:
                     score += 30
-                    risk_factors.append("High amount transaction")
+                    risk_factors.append("Transacción de alto monto")
                 elif amount > 5000:
                     score += 15
-                    risk_factors.append("Medium-high amount transaction")
+                    risk_factors.append("Transacción de monto medio-alto")
                 
                 # Time-based risk
                 time_str = data.get('time', '12:00')
@@ -112,27 +129,27 @@ class FraudAnalystAgent:
                     hour = int(time_str.split(':')[0])
                     if hour < 6 or hour > 22:
                         score += 20
-                        risk_factors.append("Unusual transaction time")
+                        risk_factors.append("Transacción en horario inusual")
                 except (ValueError, IndexError):
                     pass
                 
                 # Location-based risk
                 location = data.get('location', '').lower()
-                if 'international' in location or 'foreign' in location:
+                if 'international' in location or 'internacional' in location or 'foreign' in location or 'extranjero' in location:
                     score += 25
-                    risk_factors.append("International transaction")
+                    risk_factors.append("Transacción internacional")
                 
                 # Merchant-based risk
                 merchant = data.get('merchant', '').lower()
-                if any(word in merchant for word in ['casino', 'gambling', 'crypto', 'bitcoin']):
+                if any(word in merchant for word in ['casino', 'gambling', 'crypto', 'bitcoin', 'criptomoneda']):
                     score += 35
-                    risk_factors.append("High-risk merchant category")
+                    risk_factors.append("Comercio de alto riesgo")
                 
                 # User behavior risk
                 behavior = data.get('user_behavior', '').lower()
-                if 'unusual' in behavior or 'first_time' in behavior:
+                if 'unusual' in behavior or 'inusual' in behavior or 'first_time' in behavior or 'primera_vez' in behavior:
                     score += 20
-                    risk_factors.append("Unusual user behavior")
+                    risk_factors.append("Comportamiento inusual del usuario")
                 
                 # Determine risk level
                 if score >= 70:
@@ -144,10 +161,10 @@ class FraudAnalystAgent:
                 else:
                     risk_level = "BAJO"
                 
-                return f"Risk Score: {score}/100 - Level: {risk_level}\nRisk Factors: {', '.join(risk_factors) if risk_factors else 'None'}"
+                return f"Puntaje de riesgo: {score}/100 - Nivel: {risk_level}\nFactores de riesgo: {', '.join(risk_factors) if risk_factors else 'Ninguno'}"
                 
             except Exception as e:
-                return f"Error calculating risk score: {e}"
+                return f"Error calculando puntaje de riesgo: {e}"
         
         def get_user_history(user_id: str) -> str:
             """Get user transaction history for context."""
@@ -189,6 +206,9 @@ class FraudAnalystAgent:
             Tienes acceso a las siguientes herramientas:
             {tools}
 
+            DEBES usar la herramienta calculate_risk_score para calcular el puntaje de riesgo basado en las características de la transacción.
+            El análisis debe incluir el resultado exacto de esta herramienta.
+
             Usa el siguiente formato:
 
             Question: la pregunta de entrada que debes responder
@@ -202,7 +222,7 @@ class FraudAnalystAgent:
 
             Cuando analices una transacción:
             1. Busca patrones de fraude conocidos
-            2. Calcula el puntaje de riesgo
+            2. OBLIGATORIAMENTE usa calculate_risk_score para calcular el puntaje de riesgo
             3. Revisa regulaciones relevantes
             4. Considera el historial del usuario
             5. Proporciona un análisis detallado con recomendaciones
@@ -276,6 +296,9 @@ class FraudAnalystAgent:
     
     def _create_analysis_query(self, transaction_data: Dict[str, Any]) -> str:
         """Create a query for transaction analysis."""
+        # Format data for calculate_risk_score tool
+        risk_data = f"monto:{transaction_data.get('amount', 0)},comercio:{transaction_data.get('merchant', '')},ubicacion:{transaction_data.get('location', '')},hora:{transaction_data.get('time', '')},comportamiento:{transaction_data.get('user_behavior', '')}"
+        
         query_parts = [
             "Analiza la siguiente transacción para detectar posibles fraudes:",
             "",
@@ -287,9 +310,11 @@ class FraudAnalystAgent:
             f"Usuario: {transaction_data.get('user_id', 'N/A')}",
             f"Comportamiento: {transaction_data.get('user_behavior', 'N/A')}",
             "",
+            f"Datos para cálculo de riesgo: {risk_data}",
+            "",
             "Proporciona un análisis completo incluyendo:",
             "1. Patrones de fraude detectados",
-            "2. Puntaje de riesgo calculado",
+            "2. Puntaje de riesgo calculado (usa la herramienta calculate_risk_score)",
             "3. Regulaciones relevantes",
             "4. Recomendaciones de acción"
         ]
@@ -299,14 +324,31 @@ class FraudAnalystAgent:
     def _extract_structured_analysis(self, analysis_text: str, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
         """Extract structured information from the analysis text."""
         
-        # Extract risk level
+        # Extract risk level by parsing the risk score section
         risk_level = "MEDIO"  # Default
-        if "CRÍTICO" in analysis_text.upper():
-            risk_level = "CRÍTICO"
-        elif "ALTO" in analysis_text.upper():
-            risk_level = "ALTO"
-        elif "BAJO" in analysis_text.upper():
-            risk_level = "BAJO"
+        import re
+        
+        # Look for pattern like "Puntaje de riesgo: X/100 - Nivel: LEVEL" or "Risk Score: X/100 - Nivel: LEVEL"
+        risk_score_match = re.search(r'(?:Puntaje de riesgo|Risk Score):\s*(\d+)/100\s*-\s*(?:Nivel|Level):\s*(\w+)', analysis_text, re.IGNORECASE)
+        if risk_score_match:
+            score = int(risk_score_match.group(1))
+            level_text = risk_score_match.group(2).upper()
+            if level_text in ["BAJO", "LOW"]:
+                risk_level = "BAJO"
+            elif level_text in ["MEDIO", "MEDIUM"]:
+                risk_level = "MEDIO"
+            elif level_text in ["ALTO", "HIGH"]:
+                risk_level = "ALTO"
+            elif level_text in ["CRÍTICO", "CRITICAL"]:
+                risk_level = "CRÍTICO"
+        else:
+            # Fallback to old method if pattern not found
+            if "CRÍTICO" in analysis_text.upper():
+                risk_level = "CRÍTICO"
+            elif "ALTO" in analysis_text.upper():
+                risk_level = "ALTO"
+            elif "BAJO" in analysis_text.upper():
+                risk_level = "BAJO"
         
         # Extract recommendations
         recommendations = []
