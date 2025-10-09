@@ -1,6 +1,3 @@
-"""
-Configuration settings for the Fraud Detection Agent system.
-"""
 import os
 from typing import Optional
 from pydantic import Field
