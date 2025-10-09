@@ -1,6 +1,3 @@
-"""
-RAG (Retrieval-Augmented Generation) service for fraud detection.
-"""
 import logging
 from typing import List, Dict, Any, Optional
 from langchain.text_splitter import RecursiveCharacterTextSplitter
@@ -75,6 +72,10 @@ class RAGService:
             input_variables=["original_analysis", "additional_context"]
         )
     
+
+    #  TODO: We should design a special functionality to add more documents later, based on roles and access control
+    # Only few users should access this since it is sensitive data. But for POC we leave it open
+
     def process_documents(self, documents: List[str], document_type: str = "fraud_pattern") -> bool:
         """
         Process and store documents in the vector database.

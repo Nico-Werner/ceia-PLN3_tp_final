@@ -1,13 +1,3 @@
-"""
-Cost Optimizer - Reduces computational and API costs.
-
-Features:
-- Dynamic model selection (lightweight vs full models)
-- Result caching
-- Context length optimization
-- Batching support
-- Token limit control
-"""
 import logging
 import hashlib
 import json
@@ -17,7 +7,9 @@ from collections import defaultdict
 
 logger = logging.getLogger(__name__)
 
-
+# TODO: This is a POC implementation. We should enhance it further.
+# We use a simple in-memory cache for the POC. In production we should use a better caching solution.
+# For example, Redis.
 class CostOptimizer:
     """
     Optimizes costs through various strategies:
@@ -39,7 +31,7 @@ class CostOptimizer:
             "api_calls_saved": 0
         }
         self.model_costs = {
-            "lightweight": 0.0001,  # Cost per 1k tokens
+            "lightweight": 0.0001,
             "full": 0.001
         }
     
@@ -103,7 +95,7 @@ class CostOptimizer:
             optimized = {
                 "id": data.get("id", "unknown"),
                 "amount": data.get("amount"),
-                "merchant": data.get("merchant", "")[:100],  # Truncate long merchant names
+                "merchant": data.get("merchant", "")[:100],
                 "location": data.get("location", "")[:50],
                 "timestamp": data.get("timestamp"),
                 "user_behavior": data.get("user_behavior", "")[:200],
@@ -135,9 +127,6 @@ class CostOptimizer:
             return data
     
     def get_cached_result(self, cache_key: str) -> Optional[Dict[str, Any]]:
-        """
-        Get cached result if available and not expired.
-        """
         try:
             if cache_key in self.cache:
                 # Check TTL
@@ -174,9 +163,6 @@ class CostOptimizer:
             logger.error(f"Error caching result: {e}")
     
     def generate_cache_key(self, *args, **kwargs) -> str:
-        """
-        Generate a unique cache key from arguments.
-        """
         try:
             data = {"args": args, "kwargs": kwargs}
             data_str = json.dumps(data, sort_keys=True)
@@ -187,13 +173,11 @@ class CostOptimizer:
             return str(hash((args, tuple(kwargs.items()))))
     
     def clear_cache(self):
-        """Clear all cached results."""
         self.cache.clear()
         self.cache_ttl.clear()
         logger.info("Cache cleared")
     
     def get_metrics(self) -> Dict[str, Any]:
-        """Get cost optimization metrics."""
         cache_hit_rate = 0
         if self.metrics["cache_hits"] + self.metrics["cache_misses"] > 0:
             cache_hit_rate = self.metrics["cache_hits"] / (
@@ -202,7 +186,7 @@ class CostOptimizer:
         
         # Estimate cost savings
         tokens_saved_cost = (self.metrics["tokens_saved"] / 1000) * self.model_costs["full"]
-        api_calls_saved_cost = self.metrics["api_calls_saved"] * 0.01  # Assume $0.01 per call
+        api_calls_saved_cost = self.metrics["api_calls_saved"] * 0.01
         
         total_lightweight = self.metrics["lightweight_model_uses"]
         total_full = self.metrics["full_model_uses"]
@@ -228,16 +212,10 @@ class CostOptimizer:
             "estimated_cost_savings_usd": round(total_savings, 4)
         }
     
+    # TODO: FOR PRODUCTION - implement batching logic and use a proper queue system and more robust batching
     def batch_requests(self, requests: list, batch_size: int = 10) -> list:
         """
         Batch multiple requests for efficient processing.
-        
-        Args:
-            requests: List of requests to batch
-            batch_size: Maximum batch size
-            
-        Returns:
-            List of batches
         """
         batches = []
         for i in range(0, len(requests), batch_size):
@@ -247,5 +225,4 @@ class CostOptimizer:
         return batches
 
 
-# Global cost optimizer instance
 cost_optimizer = CostOptimizer()

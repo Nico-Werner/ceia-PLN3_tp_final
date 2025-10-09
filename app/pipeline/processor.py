@@ -1,6 +1,3 @@
-"""
-Pipeline Processor - Orchestrates the complete fraud detection pipeline.
-"""
 import logging
 import time
 from typing import Dict, Any, List, Optional
@@ -444,8 +441,6 @@ class FraudDetectionPipeline:
             
         except Exception as e:
             logger.error(f"Failed to send notifications: {e}", exc_info=True)
-            # Don't fail the pipeline if notifications fail
 
 
-# Global pipeline instance
 fraud_pipeline = FraudDetectionPipeline()

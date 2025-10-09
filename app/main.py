@@ -912,13 +912,6 @@ async def test_notifications(
             )
             message = "Test webhook sent"
             
-        elif notification_type == "slack":
-            success = await notification_service.send_slack_notification(
-                message=f"Test notification from {current_user.username}",
-                severity="normal"
-            )
-            message = "Test Slack notification sent"
-            
         else:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,

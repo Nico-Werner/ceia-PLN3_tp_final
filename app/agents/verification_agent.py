@@ -1,6 +1,3 @@
-"""
-Verification Agent - Specialized in verifying and validating fraud analyses.
-"""
 import logging
 from typing import Dict, Any, List, Optional, Tuple
 from datetime import datetime
@@ -32,7 +29,6 @@ class VerificationAgent:
         self._initialized = False
     
     def _ensure_initialized(self):
-        """Ensure the agent is properly initialized with current configuration."""
         if not self._initialized or self.llm is None:
             self.llm = llm_service.get_llm()
             self.tools = self._create_tools()
@@ -88,18 +84,18 @@ class VerificationAgent:
                 if risk_level == "CRÍTICO":
                     if any(word in analysis for word in ['bloquear', 'urgente', 'sospechoso', 'fraude']):
                         score += 25
-                        validation_points.append("✓ Critical risk properly justified")
+                        validation_points.append("Critical risk properly justified")
                     else:
                         score -= 10
-                        validation_points.append("✗ Critical risk not well justified")
+                        validation_points.append("Critical risk not well justified")
                 
                 elif risk_level == "ALTO":
                     if any(word in analysis for word in ['alto', 'riesgo', 'verificar', 'monitorear']):
                         score += 20
-                        validation_points.append("✓ High risk properly justified")
+                        validation_points.append("High risk properly justified")
                     else:
                         score -= 5
-                        validation_points.append("✗ High risk justification could be stronger")
+                        validation_points.append("High risk justification could be stronger")
                 
                 # Check for completeness
                 required_elements = ['monto', 'comercio', 'ubicación', 'tiempo']
@@ -107,18 +103,18 @@ class VerificationAgent:
                 
                 if not missing_elements:
                     score += 20
-                    validation_points.append("✓ All required elements analyzed")
+                    validation_points.append("All required elements analyzed")
                 else:
                     score -= len(missing_elements) * 5
-                    validation_points.append(f"✗ Missing elements: {', '.join(missing_elements)}")
+                    validation_points.append(f"Missing elements: {', '.join(missing_elements)}")
                 
                 # Check for specific recommendations
                 if any(word in analysis for word in ['recomend', 'suger', 'acción']):
                     score += 15
-                    validation_points.append("✓ Specific recommendations provided")
+                    validation_points.append("Specific recommendations provided")
                 else:
                     score -= 10
-                    validation_points.append("✗ No specific recommendations found")
+                    validation_points.append("No specific recommendations found")
                 
                 # Normalize score to 0-100
                 final_score = max(0, min(100, score + 50))
@@ -166,8 +162,8 @@ class VerificationAgent:
                     consistency_score += rec_consistency * 30
                     consistency_points.append(f"Recommendation consistency: {rec_consistency:.2f}")
                 
-                # Check methodology consistency
-                methodology_score = 0.8  # Assume good methodology for now
+                # Check methodology consistency, we started assuming a good one
+                methodology_score = 0.8 
                 consistency_score += methodology_score * 30
                 consistency_points.append(f"Methodology consistency: {methodology_score:.2f}")
                 
@@ -298,6 +294,9 @@ class VerificationAgent:
             handle_parsing_errors=True
         )
     
+
+    # TODO: we could then take out this method from here and normalize it so that we can use it both here and in fraud_analyst_agent
+
     def verify_analysis(self, analysis_data: Dict[str, Any]) -> Dict[str, Any]:
         """
         Verify a fraud analysis for quality and accuracy.
@@ -309,7 +308,6 @@ class VerificationAgent:
             Dictionary with verification results
         """
         try:
-            # Ensure agent is initialized with current configuration
             self._ensure_initialized()
             
             self.verification_count += 1
@@ -373,6 +371,7 @@ class VerificationAgent:
         
         return "\n".join(query_parts)
     
+    # TODO: we could then take out this method from here and normalize it so that we can use it both here and in fraud_analyst_agent
     def _extract_structured_verification(self, verification_text: str, analysis_data: Dict[str, Any]) -> Dict[str, Any]:
         """Extract structured information from the verification text."""
         
@@ -422,7 +421,7 @@ class VerificationAgent:
             if match:
                 return int(match.group(1))
         
-        return 5  # Default score
+        return 5
     
     def _extract_verification_recommendations(self, text: str) -> List[str]:
         """Extract recommendations from verification text."""
@@ -450,7 +449,7 @@ class VerificationAgent:
             if term in text_lower:
                 keywords.append(term)
         
-        return keywords[:5]  # Limit to 5 keywords
+        return keywords[:5]
     
     def _extract_risk_level(self, text: str) -> str:
         """Extract risk level from text."""

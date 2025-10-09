@@ -1,6 +1,3 @@
-"""
-LLM Service - OpenAI-based service for managing LLM providers.
-"""
 import logging
 from typing import Optional, Any, Dict
 from langchain_openai import ChatOpenAI
@@ -8,6 +5,7 @@ from app.config import settings
 
 logger = logging.getLogger(__name__)
 
+# TODO: We should create a more generic LLM service that can handle multiple providers for production an so that we can manage any change to LLM easily
 class LLMService:
     """Service for managing LLM instances across different providers."""
     
@@ -18,7 +16,6 @@ class LLMService:
         self._initialize_embeddings()
     
     def _initialize_llm(self):
-        """Initialize the OpenAI LLM."""
         try:
             logger.info(f"Initializing OpenAI LLM with model: {settings.model_name}")
             self.llm = ChatOpenAI(
@@ -33,7 +30,6 @@ class LLMService:
             self.llm = None
     
     def _initialize_embeddings(self):
-        """Initialize embeddings model (always OpenAI for now)."""
         try:
             from langchain_openai import OpenAIEmbeddings
             
@@ -49,13 +45,11 @@ class LLMService:
             self.embedding_model = None
     
     def get_llm(self):
-        """Get the initialized LLM instance."""
         if self.llm is None:
             raise RuntimeError("LLM not initialized")
         return self.llm
     
     def get_embeddings(self):
-        """Get the initialized embeddings model."""
         if self.embedding_model is None:
             raise RuntimeError("Embeddings model not initialized")
         return self.embedding_model

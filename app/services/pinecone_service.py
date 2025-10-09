@@ -21,7 +21,6 @@ class PineconeService:
         self._initialize()
     
     def _initialize(self):
-        """Initialize Pinecone connection and embeddings."""
         try:
             # Initialize Pinecone
             self.pc = Pinecone(api_key=settings.pinecone_api_key)

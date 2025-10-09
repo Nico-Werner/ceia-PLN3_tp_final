@@ -1,6 +1,3 @@
-"""
-Input validation and security measures.
-"""
 import logging
 import re
 from typing import Dict, Any, List, Optional, Union
@@ -31,7 +28,6 @@ class TransactionData(BaseModel):
     
     @validator('merchant')
     def validate_merchant(cls, v):
-        """Validate merchant name."""
         # Remove potentially dangerous characters
         v = html.escape(v)
         if len(v.strip()) == 0:
@@ -40,7 +36,6 @@ class TransactionData(BaseModel):
     
     @validator('location')
     def validate_location(cls, v):
-        """Validate location."""
         v = html.escape(v)
         if len(v.strip()) == 0:
             raise ValueError('Location cannot be empty')
@@ -48,7 +43,6 @@ class TransactionData(BaseModel):
     
     @validator('user_behavior')
     def validate_user_behavior(cls, v):
-        """Validate user behavior description."""
         v = html.escape(v)
         if len(v.strip()) == 0:
             raise ValueError('User behavior cannot be empty')
@@ -62,7 +56,6 @@ class AnalysisRequest(BaseModel):
     
     @validator('image_path')
     def validate_image_path(cls, v, values):
-        """Validate image path if provided."""
         if values.get('include_vision_analysis') and not v:
             raise ValueError('Image path is required when vision analysis is enabled')
         
@@ -100,7 +93,6 @@ class VerificationRequest(BaseModel):
     
     @validator('additional_context')
     def validate_additional_context(cls, v):
-        """Validate additional context."""
         if v:
             v = html.escape(v)
             if len(v.strip()) == 0:
@@ -153,7 +145,6 @@ class SecurityValidator:
     
     @staticmethod
     def validate_json_input(data: Union[str, Dict, List]) -> Union[Dict, List]:
-        """Validate and parse JSON input safely."""
         if isinstance(data, str):
             try:
                 parsed = json.loads(data)
@@ -213,7 +204,6 @@ class SecurityValidator:
     
     @staticmethod
     def validate_amount(amount: Union[str, int, float]) -> float:
-        """Validate transaction amount."""
         try:
             amount_float = float(amount)
         except (ValueError, TypeError):
@@ -248,19 +238,6 @@ class SecurityValidator:
         return time_str
     
     @staticmethod
-    def check_rate_limit(user_id: str, action: str, limit: int = 100) -> bool:
-        """Check if user has exceeded rate limit for an action."""
-        # This is a simplified rate limiting implementation
-        # In production, use Redis or similar for distributed rate limiting
-        
-        # Mock implementation - in real scenario, check against stored counters
-        # with time windows (e.g., requests per minute/hour)
-        
-        # For now, always return True (no rate limiting)
-        # In production, implement proper rate limiting logic
-        return True
-    
-    @staticmethod
     def audit_log(action: str, user_id: str, details: Dict[str, Any] = None):
         """Log security-relevant actions for auditing."""
         log_entry = {
@@ -272,8 +249,7 @@ class SecurityValidator:
         
         logger.info(f"SECURITY_AUDIT: {json.dumps(log_entry)}")
         
-        # In production, send to centralized logging system
-        # and potentially trigger alerts for suspicious activities
+        # TODO: In production, send to centralized logging system and potentially trigger alerts for suspicious activities
 
-# Global validator instance
+
 security_validator = SecurityValidator()

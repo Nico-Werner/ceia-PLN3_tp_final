@@ -2,6 +2,17 @@
 
 Un sistema avanzado de detección de fraudes## 📖 Uso de la API
 
+### La documentación que se ve en los distintos Readme's y los tests que se encuentran en la carperta [tests](/tests/) fueron desarrollados utilizando AI para velocidad de desarrollo en partes core del POC
+
+### Además se le pidió crear ejemplos para curl, Postman, Bruno o similares para que cualquiera pueda testear de forma rapida y al punto, es por eso que se encuentran varios archivos `.md`
+
+
+
+
+
+
+
+
 ### 🔐 Autenticación Requerida
 
 **Todos los endpoints (excepto `/health`) requieren autenticación JWT.**

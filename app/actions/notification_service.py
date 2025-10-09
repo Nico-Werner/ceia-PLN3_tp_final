@@ -1,13 +1,3 @@
-"""
-Notification Service - Automated notifications and external integrations.
-
-Features:
-- Email notifications (SMTP/Gmail API)
-- Webhook integrations
-- External logging (file-based, can be extended to cloud services)
-- Slack notifications
-- Custom integrations
-"""
 import logging
 import json
 import smtplib
@@ -24,6 +14,7 @@ from app.config import settings
 
 logger = logging.getLogger(__name__)
 
+# TODO: Integrate with real email service (SendGrid, SES, etc.) for production use WHEN GOING LIVE
 
 class NotificationService:
     """
@@ -169,71 +160,16 @@ class NotificationService:
     ) -> str:
         """Create formatted email body."""
         
-        # Color based on risk level
-        risk_colors = {
-            "CRÍTICO": "#dc3545",
-            "ALTO": "#fd7e14",
-            "MEDIO": "#ffc107",
-            "BAJO": "#28a745"
-        }
-        color = risk_colors.get(risk_level, "#6c757d")
-        
-        recommendations = details.get("recommendations", [])
-        confidence = details.get("confidence", 0.5)
-        
-        html = f"""
-        <html>
-        <head>
-            <style>
-                body {{ font-family: Arial, sans-serif; line-height: 1.6; }}
-                .header {{ background-color: {color}; color: white; padding: 20px; text-align: center; }}
-                .content {{ padding: 20px; }}
-                .info-box {{ background-color: #f8f9fa; border-left: 4px solid {color}; padding: 15px; margin: 10px 0; }}
-                .footer {{ background-color: #f8f9fa; padding: 10px; text-align: center; font-size: 12px; }}
-                .action {{ background-color: {color}; color: white; padding: 10px; border-radius: 5px; font-weight: bold; }}
-            </style>
-        </head>
-        <body>
-            <div class="header">
-                <h1>🚨 Fraud Detection Alert</h1>
-                <p>Risk Level: {risk_level}</p>
-            </div>
-            
-            <div class="content">
-                <h2>Transaction Details</h2>
-                <div class="info-box">
-                    <p><strong>Transaction ID:</strong> {transaction_id}</p>
-                    <p><strong>Risk Level:</strong> {risk_level}</p>
-                    <p><strong>Confidence:</strong> {confidence * 100:.1f}%</p>
-                    <p><strong>Timestamp:</strong> {datetime.utcnow().isoformat()}</p>
-                </div>
-                
-                <h2>Action Required</h2>
-                <div class="action">
-                    {action}
-                </div>
-                
-                <h2>Recommendations</h2>
-                <ul>
-                    {"".join([f"<li>{rec}</li>" for rec in recommendations])}
-                </ul>
-                
-                <h2>Decision Factors</h2>
-                <div class="info-box">
-                    <pre>{json.dumps(details.get('decision_factors', {}), indent=2)}</pre>
-                </div>
-            </div>
-            
-            <div class="footer">
-                <p>This is an automated notification from the Fraud Detection System</p>
-                <p>Generated at {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC</p>
-            </div>
-        </body>
-        </html>
+        body = f"""
+        "Transaction ID: {transaction_id}"
+        Risk Level: {risk_level}
+        Action Taken: {action}
+        Details:
+        {json.dumps(details, indent=2)}
+
         """
-        
-        return html
-    
+        return body
+
     async def send_webhook(
         self,
         event_type: str,
@@ -285,64 +221,6 @@ class NotificationService:
                 
         except Exception as e:
             logger.error(f"Failed to send webhook: {e}", exc_info=True)
-            return False
-    
-    async def send_slack_notification(
-        self,
-        message: str,
-        channel: str = "#fraud-alerts",
-        severity: str = "normal"
-    ) -> bool:
-        """
-        Send notification to Slack.
-        
-        Args:
-            message: Message to send
-            channel: Slack channel
-            severity: Severity level (normal, high, critical)
-            
-        Returns:
-            True if notification was sent successfully
-        """
-        if not self.notification_enabled:
-            logger.info("Notifications disabled - skipping Slack")
-            return False
-        
-        try:
-            # Emoji based on severity
-            emoji_map = {
-                "normal": "ℹ️",
-                "high": "⚠️",
-                "critical": "🚨"
-            }
-            emoji = emoji_map.get(severity, "📢")
-            
-            payload = {
-                "channel": channel,
-                "text": f"{emoji} {message}",
-                "username": "Fraud Detection System"
-            }
-            
-            if self.slack_webhook_url:
-                async with httpx.AsyncClient() as client:
-                    response = await client.post(
-                        self.slack_webhook_url,
-                        json=payload,
-                        timeout=10.0
-                    )
-                    
-                    if response.status_code == 200:
-                        logger.info(f"Slack notification sent to {channel}")
-                        return True
-                    else:
-                        logger.warning(f"Slack notification failed with status {response.status_code}")
-                        return False
-            else:
-                logger.info(f"[SIMULATED SLACK] {channel}: {message}")
-                return True
-                
-        except Exception as e:
-            logger.error(f"Failed to send Slack notification: {e}", exc_info=True)
             return False
     
     async def log_to_external_system(
@@ -422,8 +300,6 @@ class NotificationService:
                     success = await self.send_email_alert(**event.get("params", {}))
                 elif event_type == "webhook":
                     success = await self.send_webhook(**event.get("params", {}))
-                elif event_type == "slack":
-                    success = await self.send_slack_notification(**event.get("params", {}))
                 else:
                     logger.warning(f"Unknown event type: {event_type}")
                     success = False
@@ -447,7 +323,6 @@ class NotificationService:
         return {
             "smtp_configured": self.smtp_configured,
             "webhook_configured": self.webhook_url is not None,
-            "slack_configured": self.slack_webhook_url is not None,
             "notifications_enabled": self.notification_enabled,
             "external_log_path": str(self.external_log_path)
         }

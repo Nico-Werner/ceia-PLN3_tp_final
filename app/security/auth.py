@@ -1,6 +1,3 @@
-"""
-Authentication and authorization module.
-"""
 import logging
 from datetime import datetime, timedelta
 from typing import Optional, Dict, Any
@@ -36,7 +33,8 @@ class User(BaseModel):
 class UserInDB(User):
     hashed_password: str
 
-# Mock user database (in production, use a real database)
+# TODO: In production, use a real database
+# Mock user database
 fake_users_db = {
     "admin": {
         "username": "admin",
@@ -65,22 +63,18 @@ fake_users_db = {
 }
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """Verify a password against its hash."""
     return pwd_context.verify(plain_password, hashed_password)
 
 def get_password_hash(password: str) -> str:
-    """Hash a password."""
     return pwd_context.hash(password)
 
 def get_user(db: Dict[str, Any], username: str) -> Optional[UserInDB]:
-    """Get user from database."""
     if username in db:
         user_dict = db[username]
         return UserInDB(**user_dict)
     return None
 
 def authenticate_user(fake_db: Dict[str, Any], username: str, password: str) -> Optional[UserInDB]:
-    """Authenticate a user."""
     user = get_user(fake_db, username)
     if not user:
         return None
@@ -89,7 +83,6 @@ def authenticate_user(fake_db: Dict[str, Any], username: str, password: str) -> 
     return user
 
 def create_access_token(data: Dict[str, Any], expires_delta: Optional[timedelta] = None) -> str:
-    """Create a JWT access token."""
     to_encode = data.copy()
     if expires_delta:
         expire = datetime.utcnow() + expires_delta
@@ -101,7 +94,6 @@ def create_access_token(data: Dict[str, Any], expires_delta: Optional[timedelta]
     return encoded_jwt
 
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> User:
-    """Get the current authenticated user."""
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -124,13 +116,11 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     return user
 
 async def get_current_active_user(current_user: User = Depends(get_current_user)) -> User:
-    """Get the current active user."""
     if current_user.disabled:
         raise HTTPException(status_code=400, detail="Inactive user")
     return current_user
 
 def require_role(required_role: str):
-    """Decorator to require specific role."""
     def role_checker(current_user: User = Depends(get_current_active_user)) -> User:
         if current_user.role != required_role and current_user.role != "admin":
             raise HTTPException(
@@ -140,7 +130,6 @@ def require_role(required_role: str):
         return current_user
     return role_checker
 
-# Role-based dependencies
 require_admin = require_role("admin")
 require_analyst = require_role("analyst")
 require_verifier = require_role("verifier")

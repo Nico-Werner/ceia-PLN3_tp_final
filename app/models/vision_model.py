@@ -24,7 +24,7 @@ class VisionModelService:
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.model = None
         self.processor = None
-        self.model_name = "google/vit-base-patch16-224"  # Default model
+        self.model_name = "google/vit-base-patch16-224"
         self._load_model()
     
     def _load_model(self):
@@ -36,7 +36,8 @@ class VisionModelService:
             self.processor = ViTImageProcessor.from_pretrained(self.model_name)
             self.model = ViTForImageClassification.from_pretrained(
                 self.model_name,
-                num_labels=2,  # Binary classification: fraud/no fraud
+                 # Binary classification: fraud/no fraud
+                num_labels=2,
                 ignore_mismatched_sizes=True
             )
             
@@ -48,7 +49,7 @@ class VisionModelService:
             
         except Exception as e:
             logger.error(f"Failed to load vision model: {e}")
-            # Fallback to a simpler model
+            # Fallback to a simpler model, so that we can still provide some functionality
             self._load_fallback_model()
     
     def _load_fallback_model(self):
@@ -56,7 +57,7 @@ class VisionModelService:
         try:
             logger.info("Loading fallback vision model")
             
-            # Use a simpler, more reliable model
+            # Use a simpler, more reliable model. Resnet is a good fallback and reliable.
             self.model_name = "microsoft/resnet-50"
             self.processor = AutoImageProcessor.from_pretrained(self.model_name)
             self.model = AutoModelForImageClassification.from_pretrained(self.model_name)
@@ -109,7 +110,8 @@ class VisionModelService:
                 probabilities = torch.softmax(logits, dim=-1)
             
             # Extract results
-            fraud_probability = float(probabilities[0][1])  # Assuming class 1 is fraud
+            # Assuming class 1 is fraud
+            fraud_probability = float(probabilities[0][1])
             confidence = float(torch.max(probabilities))
             
             # Additional analysis
@@ -170,7 +172,6 @@ class VisionModelService:
             }
     
     def _load_and_preprocess_image(self, image_path: str) -> Optional[Image.Image]:
-        """Load and preprocess an image for analysis."""
         try:
             # Load image
             image = Image.open(image_path).convert("RGB")
@@ -185,7 +186,6 @@ class VisionModelService:
             return None
     
     def _enhance_image_quality(self, image: Image.Image) -> Image.Image:
-        """Enhance image quality for better analysis."""
         try:
             # Convert to numpy array for OpenCV processing
             img_array = np.array(image)
@@ -210,7 +210,6 @@ class VisionModelService:
             return image
     
     def _extract_image_features(self, image: Image.Image) -> Dict[str, Any]:
-        """Extract features from the image for analysis."""
         try:
             # Convert to numpy array
             img_array = np.array(image)
@@ -230,7 +229,6 @@ class VisionModelService:
             return {}
     
     def _count_edges(self, img_array: np.ndarray) -> int:
-        """Count edges in the image."""
         try:
             gray = cv2.cvtColor(img_array, cv2.COLOR_RGB2GRAY)
             edges = cv2.Canny(gray, 50, 150)
@@ -239,7 +237,6 @@ class VisionModelService:
             return 0
     
     def _detect_text_regions(self, img_array: np.ndarray) -> int:
-        """Detect text regions in the image."""
         try:
             # Simple text detection using contours
             gray = cv2.cvtColor(img_array, cv2.COLOR_RGB2GRAY)
@@ -250,7 +247,7 @@ class VisionModelService:
             text_regions = 0
             for contour in contours:
                 area = cv2.contourArea(contour)
-                if 100 < area < 10000:  # Reasonable text region size
+                if 100 < area < 10000:
                     text_regions += 1
             
             return text_regions
@@ -258,7 +255,6 @@ class VisionModelService:
             return 0
     
     def _analyze_color_distribution(self, img_array: np.ndarray) -> Dict[str, float]:
-        """Analyze color distribution in the image."""
         try:
             # Calculate mean color values
             mean_colors = np.mean(img_array, axis=(0, 1))
@@ -272,7 +268,6 @@ class VisionModelService:
             return {"mean_red": 0, "mean_green": 0, "mean_blue": 0}
     
     def _create_transaction_pattern_image(self, transaction_data: Dict[str, Any]) -> Optional[np.ndarray]:
-        """Create a visual representation of transaction patterns."""
         try:
             # Create a simple pattern visualization
             width, height = 224, 224
@@ -282,8 +277,8 @@ class VisionModelService:
             amount = float(transaction_data.get('amount', 0))
             hour = int(transaction_data.get('time', '12:00').split(':')[0])
             
-            # Amount visualization (height of bars)
-            amount_normalized = min(amount / 10000, 1.0)  # Normalize to 0-1
+            # Amount visualization (height of bars). 
+            amount_normalized = min(amount / 10000, 1.0)
             bar_height = int(amount_normalized * height * 0.8)
             
             # Time visualization (color intensity)
@@ -317,7 +312,6 @@ class VisionModelService:
             return None
     
     def _analyze_pattern_image(self, pattern_image: np.ndarray) -> Dict[str, Any]:
-        """Analyze the transaction pattern image."""
         try:
             # Convert to PIL Image for model processing
             pil_image = Image.fromarray(pattern_image)
@@ -333,7 +327,7 @@ class VisionModelService:
                 probabilities = torch.softmax(logits, dim=-1)
             
             # Extract results
-            risk_score = float(probabilities[0][1])  # Assuming class 1 is high risk
+            risk_score = float(probabilities[0][1])
             
             # Determine pattern type
             pattern_type = "normal"
@@ -375,18 +369,18 @@ class VisionModelService:
             
             # Texture features
             gray = cv2.cvtColor(pattern_image, cv2.COLOR_RGB2GRAY)
-            features.append(float(np.std(gray)))  # Standard deviation
-            features.append(float(np.mean(gray)))  # Mean intensity
+            features.append(float(np.std(gray)))
+            features.append(float(np.mean(gray)))
             
             # Shape features
             edges = cv2.Canny(gray, 50, 150)
-            features.append(float(np.sum(edges > 0)))  # Edge count
+            features.append(float(np.sum(edges > 0)))
             
             return features
             
         except Exception as e:
             logger.error(f"Failed to extract pattern features: {e}")
-            return [0.0] * 6  # Return default features
+            return [0.0] * 6 
     
     def _get_timestamp(self) -> str:
         """Get current timestamp."""

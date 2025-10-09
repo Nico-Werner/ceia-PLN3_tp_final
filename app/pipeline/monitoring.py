@@ -1,12 +1,3 @@
-"""
-Pipeline Monitoring - Track and monitor pipeline execution.
-
-Features:
-- Stage-level timing
-- Pipeline success/failure tracking
-- Performance metrics
-- Bottleneck detection
-"""
 import logging
 from typing import Dict, Any, List, Optional
 from datetime import datetime
@@ -33,7 +24,6 @@ class PipelineMonitor:
         }
     
     def start_pipeline(self, pipeline_id: str, transaction_data: Dict[str, Any]):
-        """Start monitoring a new pipeline."""
         self.active_pipelines[pipeline_id] = {
             "start_time": time.time(),
             "transaction_id": transaction_data.get("id"),
@@ -45,7 +35,6 @@ class PipelineMonitor:
         logger.info(f"Started monitoring pipeline {pipeline_id}")
     
     def update_stage(self, pipeline_id: str, stage_name: str):
-        """Update the current stage of a pipeline."""
         if pipeline_id in self.active_pipelines:
             self.active_pipelines[pipeline_id]["current_stage"] = stage_name
             self.active_pipelines[pipeline_id]["stages"][stage_name] = {
@@ -54,7 +43,6 @@ class PipelineMonitor:
             }
     
     def record_stage_time(self, pipeline_id: str, stage_name: str, duration: float):
-        """Record the time taken for a pipeline stage."""
         if pipeline_id in self.active_pipelines:
             if stage_name in self.active_pipelines[pipeline_id]["stages"]:
                 self.active_pipelines[pipeline_id]["stages"][stage_name].update({
@@ -68,7 +56,6 @@ class PipelineMonitor:
                 logger.debug(f"Pipeline {pipeline_id} - {stage_name}: {duration:.3f}s")
     
     def complete_pipeline(self, pipeline_id: str, status: str, result: Any):
-        """Mark a pipeline as completed."""
         if pipeline_id in self.active_pipelines:
             pipeline = self.active_pipelines[pipeline_id]
             total_time = time.time() - pipeline["start_time"]
@@ -99,7 +86,6 @@ class PipelineMonitor:
             )
     
     def get_efficiency(self, pipeline_id: str) -> Dict[str, Any]:
-        """Get efficiency metrics for a pipeline."""
         pipeline = None
         
         # Check active pipelines
@@ -142,7 +128,6 @@ class PipelineMonitor:
         }
     
     def get_global_metrics(self) -> Dict[str, Any]:
-        """Get global monitoring metrics."""
         
         # Calculate average stage times
         avg_stage_times = {}
@@ -169,7 +154,6 @@ class PipelineMonitor:
         }
     
     def _update_average_processing_time(self):
-        """Update the average processing time metric."""
         if self.completed_pipelines:
             total_time = sum(
                 p.get("total_duration", 0) 
@@ -180,7 +164,6 @@ class PipelineMonitor:
             )
     
     def _get_slowest_stage(self) -> Dict[str, Any]:
-        """Identify the slowest stage across all pipelines."""
         if not self.stage_timings:
             return {"stage": "unknown", "average_time": 0}
         
@@ -197,7 +180,6 @@ class PipelineMonitor:
         }
     
     def _summarize_result(self, result: Any) -> Dict[str, Any]:
-        """Create a summary of the pipeline result."""
         if isinstance(result, dict):
             return {
                 "status": result.get("status", "unknown"),
@@ -206,7 +188,6 @@ class PipelineMonitor:
         return {"type": type(result).__name__}
     
     def get_active_pipelines_status(self) -> List[Dict[str, Any]]:
-        """Get status of all active pipelines."""
         return [
             {
                 "pipeline_id": pid,
@@ -218,7 +199,6 @@ class PipelineMonitor:
         ]
     
     def reset_metrics(self):
-        """Reset all metrics (useful for testing)."""
         self.active_pipelines.clear()
         self.completed_pipelines.clear()
         self.stage_timings.clear()

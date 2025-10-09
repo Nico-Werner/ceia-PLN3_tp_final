@@ -1,6 +1,3 @@
-"""
-Fraud Analyst Agent - Specialized in analyzing transactions for fraud patterns.
-"""
 import logging
 from typing import Dict, Any, List, Optional
 from datetime import datetime
@@ -26,7 +23,6 @@ class FraudAnalystAgent:
         self._initialized = False
     
     def _ensure_initialized(self):
-        """Ensure the agent is properly initialized with current configuration."""
         if not self._initialized or self.llm is None:
             self.llm = llm_service.get_llm()
             self.tools = self._create_tools()
@@ -258,12 +254,12 @@ class FraudAnalystAgent:
             Dictionary with analysis results
         """
         try:
-            # Ensure agent is initialized with current configuration
             self._ensure_initialized()
             
             self.analysis_count += 1
             
             # Clear conversation history for fresh analysis
+            # We needed to use this since we were having issues with context being used wrongly and trying to return previous results when using new ones
             self.clear_history()
             
             # Create analysis query
@@ -325,7 +321,7 @@ class FraudAnalystAgent:
         """Extract structured information from the analysis text."""
         
         # Extract risk level by parsing the risk score section
-        risk_level = "MEDIO"  # Default
+        risk_level = "MEDIO"
         import re
         
         # Look for pattern like "Puntaje de riesgo: X/100 - Nivel: LEVEL" or "Risk Score: X/100 - Nivel: LEVEL"
@@ -382,6 +378,7 @@ class FraudAnalystAgent:
             "analysis_count": self.analysis_count
         }
     
+    # We use this to check for previous conversations if needed and reduce consumption of tokens from models
     def get_conversation_history(self) -> List[Dict[str, str]]:
         """Get the conversation history."""
         history = []

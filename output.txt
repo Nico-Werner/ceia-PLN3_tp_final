@@ -1,0 +1,103 @@
+> Entering new AgentExecutor chain...
+2025-10-09 19:54:02,171 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Esta transacción presenta características que podrían ser consideradas como sospechosas, como un monto muy alto y una ubicación inusual. Es importante analizarla detalladamente para detectar posibles fraudes.
+
+Action: calculate_risk_score
+Action Input: monto:1000000.0, comercio:Shop Pichichi, ubicacion:Uzbekistan, hora:, comportamiento:regular shopPuntaje de riesgo: 30/100 - Nivel: MEDIO
+Factores de riesgo: Transacción de alto monto2025-10-09 19:54:04,758 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Se detectó un puntaje de riesgo medio debido al alto monto de la transacción. Es importante considerar que este tipo de transacciones pueden ser indicativas de posibles fraudes.
+
+Action: search_fraud_patterns
+Action Input: N/A2025-10-09 19:54:06,143 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+- Transacciones de alto monto realizadas en horarios inusuales (madrugada) son indicadores de fraude (Score: 0.742)
+- Patrones de gasto inconsistentes con el historial del usuario son sospechosos (Score: 0.735)
+- Uso de tarjetas virtuales o prepagadas puede indicar intentos de evasión (Score: 0.731)
+- Transacciones internacionales a países de alto riesgo requieren verificación adicional (Score: 0.730)
+- Transacciones realizadas desde ubicaciones geográficas inusuales requieren atención (Score: 0.728)2025-10-09 19:54:09,065 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Se identificaron varios patrones de fraude potenciales que coinciden con las características de la transacción analizada, como el alto monto, la ubicación inusual y la falta de información del usuario. Estos factores aumentan la probabilidad de fraude.
+
+Regulations: No se encontraron regulaciones específicas para esta transacción, pero es importante tener en cuenta las normativas contra el lavado de dinero y las políticas de seguridad de transacciones internacionales.
+
+Recommendations:
+1. Verificar la autenticidad de la transacción y la identidad del usuario involucrado.
+2. Realizar una revisión detallada de la transacción y solicitar información adicional si es necesario.
+3. Considerar la posibilidad de bloquear la transacción hasta que se realice una verificación completa.
+4. Mantener un monitoreo constante de transacciones similares en el futuro para prevenir posibles fraudes.
+
+Final Answer: La transacción analizada presenta un alto riesgo de fraude debido al monto inusualmente alto y la ubicación poco común. Se recomienda realizar una verificación exhaustiva y seguir los protocolos de seguridad establecidos para prevenir posibles fraudes.
+
+> Finished chain.
+2025-10-09 19:54:10,586 - app.agents.fraud_analyst_agent - INFO - Fraud analysis completed for transaction unknown
+2025-10-09 19:54:10,586 - app.pipeline.cost_optimizer - INFO - Cached result for fraud_analysis_TXN-2025-006 with TTL 3600s
+2025-10-09 19:54:10,586 - app.pipeline.processor - INFO - Pipeline pipeline_1760061241.253233 - Stage: rag_enrichment
+2025-10-09 19:54:11,520 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2025-10-09 19:54:12,737 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2025-10-09 19:54:13,586 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2025-10-09 19:54:13,801 - app.pipeline.processor - INFO - Pipeline pipeline_1760061241.253233 - Stage: verification
+2025-10-09 19:54:13,803 - app.agents.verification_agent - INFO - Verification conversation history cleared
+
+
+> Entering new AgentExecutor chain...
+2025-10-09 19:54:14,364 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Parsing LLM output produced both a final answer and a parse-able action:: Este análisis parece ser bastante detallado y específico en cuanto a los motivos de por qué se considera de alto riesgo la transacción. Sin embargo, es importante verificar si se han seguido los protocolos adecuados y si se ha realizado una revisión exhaustiva de la información disponible.
+
+            Action: generate_quality_report
+            Action Input: Análisis detallado proporcionado
+            Observation: Se generará un informe detallado sobre la calidad del análisis, incluyendo la precisión, completitud, consistencia y justificación del nivel de riesgo.
+
+            Action: cross_reference_analysis
+            Action Input: Análisis detallado proporcionado
+            Observation: Se realizará una verificación cruzada con patrones conocidos de fraude para validar la consistencia del análisis.
+
+            Action: validate_risk_assessment
+            Action Input: Nivel de riesgo identificado
+            Observation: Se evaluará la metodología utilizada para determinar el nivel de riesgo y se verificará si está justificado.
+
+            Thought: Después de realizar estas acciones, podré determinar si el análisis es de alta calidad y si se requiere alguna acción adicional.
+
+            Final Answer: La calidad del análisis de fraude será evaluada a través de un informe detallado, verificación cruzada con patrones conocidos y validación de la evaluación de riesgo. Se tomará una decisión final basada en los resultados obtenidos.
+For troubleshooting, visit: https://python.langchain.com/docs/troubleshooting/errors/OUTPUT_PARSING_FAILURE 2025-10-09 19:54:17,564 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Invalid or incomplete responseSe ha producido un error al intentar obtener una respuesta válida del sistema. Es posible que se requiera revisar la entrada proporcionada o consultar la documentación de troubleshooting para resolver el problema.
+
+Action: N/A2025-10-09 19:54:19,051 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Invalid Format: Missing 'Action Input:' after 'Action:'Es necesario corregir el formato de la entrada para que sea válido y se pueda obtener una respuesta adecuada del sistema.
+
+Action: N/A2025-10-09 19:54:19,825 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2025-10-09 19:54:21,693 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2025-10-09 19:54:22,846 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Invalid Format: Missing 'Action Input:' after 'Action:'Es necesario corregir el formato de la entrada para que sea válido y se pueda obtener una respuesta adecuada del sistema.Invalid Format: Missing 'Action:' after 'Thought:'Es necesario corregir el formato de la entrada para que sea válido y se pueda obtener una respuesta adecuada del sistema.Invalid Format: Missing 'Action:' after 'Thought:'Es necesario corregir el formato de la entrada para que sea válido y se pueda obtener una respuesta adecuada del sistema.
+
+Action: N/A2025-10-09 19:54:24,094 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2025-10-09 19:54:25,121 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2025-10-09 19:54:26,676 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2025-10-09 19:54:30,005 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Invalid Format: Missing 'Action Input:' after 'Action:'Es importante seguir el formato correcto para obtener respuestas válidas del sistema. Asegúrate de incluir 'Action:', 'Action Input:', y 'Thought:' en el orden correcto para cada paso.', ' is not a valid tool, try one of [cross_reference_analysis, validate_risk_assessment, check_consistency_patterns, generate_quality_report].Es necesario corregir el formato de la entrada para que sea válido y se pueda obtener una respuesta adecuada del sistema. Asegúrate de seguir el formato correcto y utilizar las herramientas válidas proporcionadas.Invalid Format: Missing 'Action:' after 'Thought:'Es necesario corregir el formato de la entrada para que sea válido y se pueda obtener una respuesta adecuada del sistema. Asegúrate de seguir el formato correcto y utilizar las herramientas válidas proporcionadas.Invalid Format: Missing 'Action:' after 'Thought:'Es necesario corregir el formato de la entrada para que sea válido y se pueda obtener una respuesta adecuada del sistema. Asegúrate de seguir el formato correcto y utilizar las herramientas válidas proporcionadas.Invalid Format: Missing 'Action:' after 'Thought:'
+
+> Finished chain.
+2025-10-09 19:54:30,291 - app.agents.verification_agent - INFO - Verification completed for analysis unknown
+2025-10-09 19:54:30,291 - app.pipeline.processor - INFO - Pipeline pipeline_1760061241.253233 - Stage: final_decision
+2025-10-09 19:54:30,291 - app.pipeline.processor - INFO - Pipeline pipeline_1760061241.253233 - Stage: notification
+2025-10-09 19:54:30,291 - app.actions.notification_service - INFO - [SIMULATED EMAIL] To: admin@example.com
+2025-10-09 19:54:30,291 - app.actions.notification_service - INFO - [SIMULATED EMAIL] Subject: [FRAUD ALERT] Transaction TXN-2025-006 - ALTO Risk
+2025-10-09 19:54:30,291 - app.actions.notification_service - INFO - [SIMULATED EMAIL] Body:
+
+        "Transaction ID: TXN-2025-006"
+        Risk Level: ALTO
+        Action Taken: REQUEST_VERIFICATION
+        Details:
+        {
+  "final_risk_level": "ALTO",
+  "action": "REQUEST_VERIFICATION",...
+2025-10-09 19:54:30,291 - app.actions.notification_service - INFO - Email alert sent to admin@example.com for transaction TXN-2025-006
+2025-10-09 19:54:30,291 - app.actions.notification_service - INFO - [SIMULATED WEBHOOK] fraud_analysis_completed
+2025-10-09 19:54:30,291 - app.actions.notification_service - INFO - [SIMULATED WEBHOOK] Payload: {
+  "event_type": "fraud_analysis_completed",
+  "pipeline_id": "pipeline_1760061241.253233",
+  "timestamp": "2025-10-09T22:54:30.291664",
+  "data": {
+    "transaction_id": "TXN-2025-006",
+    "decision": {
+      "final_risk_level": "ALTO",
+      "action": "REQUEST_VERIFICATION",
+      "requires_huma...
+2025-10-09 19:54:30,294 - app.actions.notification_service - INFO - Event logged to external system: fraud_detection_completed (severity: high)
